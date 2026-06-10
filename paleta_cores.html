@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Paleta Visual — Santini / Plataforma Técnica</title>
+
+  <style>
+    :root {
+      --bg: #242424;
+      --panel: #2b2b2b;
+      --text: #e8e2dc;
+      --muted: #9b9691;
+      --line: rgba(255,255,255,0.08);
+
+      --primary-1: #DC93AF;
+      --primary-2: #B85C7F;
+      --primary-3: #933157;
+      --primary-4: #6E1236;
+      --primary-5: #49001C;
+
+      --secondary1-1: #FFD9AA;
+      --secondary1-2: #D4A66A;
+      --secondary1-3: #A78339;
+      --secondary1-4: #805115;
+      --secondary1-5: #552F00;
+
+      --secondary2-1: #708FA3;
+      --secondary2-2: #486F88;
+      --secondary2-3: #29526D;
+      --secondary2-4: #123852;
+      --secondary2-5: #032236;
+
+      --complement-1: #C4E79A;
+      --complement-2: #94C160;
+      --complement-3: #6B9A33;
+      --complement-4: #477413;
+      --complement-5: #294D00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(220,147,175,0.14), transparent 26%),
+        radial-gradient(circle at 88% 16%, rgba(196,231,154,0.10), transparent 28%),
+        linear-gradient(180deg, #202020 0%, #292929 100%);
+      color: var(--text);
+    }
+
+    header {
+      padding: 34px 24px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: end;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 68px);
+      line-height: 0.92;
+      letter-spacing: -0.06em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    h1 span {
+      color: var(--primary-1);
+    }
+
+    .subtitle {
+      margin: 14px 0 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      color: var(--secondary1-1);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary-2);
+    }
+
+    main {
+      padding: 28px 0 60px;
+    }
+
+    .palette-panel {
+      background: rgba(43,43,43,0.82);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.26);
+    }
+
+    .palette-group {
+      margin-bottom: 30px;
+    }
+
+    .palette-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .usage {
+      margin: 0;
+      font-size: 12px;
+      color: rgba(232,226,220,0.52);
+      text-align: right;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid rgba(0,0,0,0.45);
+      overflow: hidden;
+      border-radius: 10px 10px 4px 4px;
+    }
+
+    .swatch {
+      min-height: 74px;
+      border-right: 1px solid rgba(0,0,0,0.48);
+      position: relative;
+    }
+
+    .swatch:last-child {
+      border-right: 0;
+    }
+
+    .swatch-info {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      margin-top: 9px;
+    }
+
+    .color-data {
+      text-align: center;
+      color: rgba(232,226,220,0.54);
+      font-size: 12px;
+      line-height: 1.35;
+      padding: 0 6px;
+    }
+
+    .color-data strong {
+      display: block;
+      color: rgba(232,226,220,0.70);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .copy {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.035);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      color: var(--secondary1-1);
+      font-size: 16px;
+    }
+
+    .card p,
+    .card li {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .card p {
+      margin: 0;
+    }
+
+    .card ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .sample {
+      margin-top: 28px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      min-height: 320px;
+    }
+
+    .sample-left {
+      background: var(--secondary2-5);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sample-left small {
+      color: var(--secondary1-1);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 800;
+    }
+
+    .sample-left h2 {
+      margin-top: 18px;
+      color: #fff;
+      font-size: clamp(36px, 5vw, 72px);
+      line-height: 0.86;
+      letter-spacing: -0.07em;
+      text-transform: uppercase;
+    }
+
+    .sample-left h2 span {
+      color: var(--primary-1);
+    }
+
+    .sample-right {
+      background:
+        radial-gradient(circle at 65% 30%, rgba(196,231,154,0.22), transparent 28%),
+        linear-gradient(135deg, var(--primary-5), var(--primary-3));
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+    }
+
+    .sample-right p {
+      color: rgba(255,255,255,0.86);
+      font-size: 17px;
+      line-height: 1.55;
+      max-width: 520px;
+      margin: 0 0 20px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      padding: 11px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.20);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn-main {
+      background: var(--secondary1-3);
+      border-color: var(--secondary1-3);
+    }
+
+    .btn-soft {
+      background: rgba(255,255,255,0.08);
+    }
+
+    footer {
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .copy,
+      .sample {
+        grid-template-columns: 1fr;
+      }
+
+      .tag {
+        justify-self: start;
+      }
+
+      .swatches,
+      .swatch-info {
+        grid-template-columns: 1fr;
+      }
+
+      .swatch {
+        min-height: 54px;
+        border-right: 0;
+        border-bottom: 1px solid rgba(0,0,0,0.35);
+      }
+
+      .color-data {
+        text-align: left;
+        padding: 9px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+      }
+
+      .group-head {
+        flex-direction: column;
+      }
+
+      .usage {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="container hero">
+      <div>
+        <h1>Paleta visual <span>Santini</span></h1>
+        <p class="subtitle">
+          Estudo cromático para a camada pública da proposta e para o caderno técnico.
+          A paleta combina vermelho/rosa institucional, dourados cosméticos, azuis técnicos
+          e verdes de apoio visual.
+        </p>
+      </div>
+
+      <div class="tag">plataforma técnica de lançamento</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <section class="palette-panel">
+
+        <div class="palette-group">
+          <div class="group-head">
+            <h2>Primary color</h2>
+            <p class="usage">marca • manchetes • impacto emocional • Santini</p>
+          </div>
+
+          <div class="swatches">
+            <div class="swatch" style="background:#DC93AF"></div>
+            <div class="swatch" style="background:#B85C7F"></div>
+            <div class="swatch" style="background:#933157"></div>
+            <div class="swatch" style="background:#6E1236"></div>
+            <div class="swatch" style="background:#49001C"></div>
+          </div>
+
+          <div class="swatch-info">
+            <div class="color-data"><strong>#DC93AF</strong>RGB 220,147,175</div>
+            <div class="color-data"><strong>#B85C7F</strong>RGB 184,92,127</div>
+            <div class="color-data"><strong>#933157</strong>RGB 147,49,87</div>
+            <div class="color-data"><strong>#6E1236</strong>RGB 110,18,54</div>
+            <div class="color-data"><strong>#49001C</strong>RGB 73,0,28</div>
+          </div>
+        </div>
+
+        <div class="palette-group">
+          <div class="group-head">
+            <h2>Secondary color #1</h2>
+            <p class="usage">cosmético • calor • embalagem • detalhes premium</p>
+          </div>
+
+          <div class="swatches">
+            <div class="swatch" style="background:#FFD9AA"></div>
+            <div class="swatch" style="background:#D4A66A"></div>
+            <div class="swatch" style="background:#A78339"></div>
+            <div class="swatch" style="background:#805115"></div>
+            <div class="swatch" style="background:#552F00"></div>
+          </div>
+
+          <div class="swatch-info">
+            <div class="color-data"><strong>#FFD9AA</strong>RGB 255,217,170</div>
+            <div class="color-data"><strong>#D4A66A</strong>RGB 212,166,106</div>
+            <div class="color-data"><strong>#A78339</strong>RGB 170,120,57</div>
+            <div class="color-data"><strong>#805115</strong>RGB 128,81,21</div>
+            <div class="color-data"><strong>#552F00</strong>RGB 85,47,0</div>
+          </div>
+        </div>
+
+        <div class="palette-group">
+          <div class="group-head">
+            <h2>Secondary color #2</h2>
+            <p class="usage">técnico • 3D • documentação • interface</p>
+          </div>
+
+          <div class="swatches">
+            <div class="swatch" style="background:#708FA3"></div>
+            <div class="swatch" style="background:#486F88"></div>
+            <div class="swatch" style="background:#29526D"></div>
+            <div class="swatch" style="background:#123852"></div>
+            <div class="swatch" style="background:#032236"></div>
+          </div>
+
+          <div class="swatch-info">
+            <div class="color-data"><strong>#708FA3</strong>RGB 112,143,163</div>
+            <div class="color-data"><strong>#486F88</strong>RGB 72,111,136</div>
+            <div class="color-data"><strong>#29526D</strong>RGB 41,82,109</div>
+            <div class="color-data"><strong>#123852</strong>RGB 18,56,82</div>
+            <div class="color-data"><strong>#032236</strong>RGB 3,34,54</div>
+          </div>
+        </div>
+
+        <div class="palette-group">
+          <div class="group-head">
+            <h2>Complement color</h2>
+            <p class="usage">contraste • aprovação • progresso • chamada positiva</p>
+          </div>
+
+          <div class="swatches">
+            <div class="swatch" style="background:#C4E79A"></div>
+            <div class="swatch" style="background:#94C160"></div>
+            <div class="swatch" style="background:#6B9A33"></div>
+            <div class="swatch" style="background:#477413"></div>
+            <div class="swatch" style="background:#294D00"></div>
+          </div>
+
+          <div class="swatch-info">
+            <div class="color-data"><strong>#C4E79A</strong>RGB 196,231,154</div>
+            <div class="color-data"><strong>#94C160</strong>RGB 148,193,96</div>
+            <div class="color-data"><strong>#6B9A33</strong>RGB 107,154,51</div>
+            <div class="color-data"><strong>#477413</strong>RGB 71,116,19</div>
+            <div class="color-data"><strong>#294D00</strong>RGB 41,77,0</div>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="copy">
+        <div class="card">
+          <h3>Uso recomendado</h3>
+          <ul>
+            <li><strong>Primary:</strong> Santini, manchetes, emoção, marca.</li>
+            <li><strong>Secondary #1:</strong> cosméticos, pele, cabelo, calor, detalhe premium.</li>
+            <li><strong>Secondary #2:</strong> camada técnica, 3D, interface e documentação.</li>
+            <li><strong>Complement:</strong> confirmação, progresso, sucesso e contrastes pontuais.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Direção visual</h3>
+          <p>
+            A paleta permite uma ponte entre a estética cosmética da Santini e a linguagem técnica
+            do projeto. O vermelho/rosa mantém a proximidade com a marca; o azul organiza a leitura
+            do rider técnico; o dourado aquece a proposta; o verde entra com moderação como contraste.
+          </p>
+        </div>
+      </section>
+
+      <section class="sample">
+        <div class="sample-left">
+          <div>
+            <small>Manchete</small>
+            <h2>Santini,<br><span>queremos</span><br>ser sua<br>plataforma<br>técnica.</h2>
+          </div>
+        </div>
+
+        <div class="sample-right">
+          <p>
+            Uma camada de planejamento técnico para transformar lançamentos presenciais
+            em experiências bem montadas, ensaiadas e operáveis.
+          </p>
+
+          <div class="button-row">
+            <a class="btn btn-main" href="#">Ver proposta</a>
+            <a class="btn btn-soft" href="#">Caderno técnico</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Paleta visual — Projeto Santini • plataforma técnica para lançamento presencial
+    </div>
+  </footer>
+
+</body>
+</html>

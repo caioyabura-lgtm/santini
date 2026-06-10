@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Santini — Plataforma Técnica para Lançamentos</title>
+
+	<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+	<style>
+		:root {
+			--bg: #fff5eb;
+			--paper: #fffaf4;
+			--red: #DC93AF;
+			--red-2: #B85C7F;
+			--red-dark: #933157;
+			--wine: #6E1236;
+			--deep-wine: #49001C;
+			--gold-light: #FFD9AA;
+			--gold: #D4A66A;
+			--blue: #708FA3;
+			--blue-dark: #29526D;
+			--green: #94C160;
+			--text: #2b211d;
+			--muted: #8b7a6e;
+			--line: rgba(43, 33, 29, 0.10);
+			--shadow: 0 28px 90px rgba(70, 32, 20, 0.18);
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		html {
+			scroll-behavior: smooth;
+		}
+
+		body {
+			margin: 0;
+			font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+			background:
+				radial-gradient(circle at 12% 12%, rgba(220, 147, 175, 0.18), transparent 24%),
+				radial-gradient(circle at 88% 18%, rgba(255, 217, 170, 0.18), transparent 28%),
+				linear-gradient(180deg, #fff9f2 0%, var(--bg) 100%);
+			color: var(--text);
+		}
+
+		a {
+			color: inherit;
+		}
+
+		.container {
+			width: min(1220px, calc(100% - 36px));
+			margin: 0 auto;
+		}
+
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			text-decoration: none;
+			border-radius: 999px;
+			border: 1px solid var(--line);
+			padding: 11px 16px;
+			font-size: 14px;
+			font-weight: 750;
+			transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+			cursor: pointer;
+		}
+
+		.btn:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 12px 28px rgba(145, 49, 87, 0.18);
+		}
+
+		.btn-primary {
+			background: var(--red-dark);
+			color: #fff;
+			border-color: var(--red-dark);
+		}
+
+		.btn-secondary {
+			background: rgba(255,217,170,0.22);
+			color: var(--text);
+			border-color: rgba(255,217,170,0.42);
+		}
+
+		/* ============================================================
+		   HERO LIMPO
+		   ============================================================ */
+
+		.hero {
+			padding: 28px 0 42px;
+			min-height: 100vh;
+			display: grid;
+			align-items: center;
+		}
+
+		.hero-stage {
+			position: relative;
+			min-height: calc(100vh - 84px);
+			border-radius: 34px;
+			overflow: hidden;
+			box-shadow: var(--shadow);
+			border: 1px solid rgba(220, 147, 175, 0.22);
+			background:
+				radial-gradient(circle at 68% 26%, rgba(255, 217, 170, 0.28), transparent 30%),
+				linear-gradient(145deg, #fffaf4 0%, #f8e7d9 42%, #f0d0b8 100%);
+		}
+
+		.hero-stage::before {
+			content: "";
+			position: absolute;
+			inset: 16px;
+			z-index: 3;
+			border: 2px solid rgba(220, 147, 175, 0.42);
+			border-radius: 24px;
+			pointer-events: none;
+		}
+
+		.model-zone {
+			position: absolute;
+			top: 0;
+			right: 0;
+			bottom: 0;
+			left: 30%;
+			z-index: 1;
+		}
+
+		model-viewer {
+			width: 100%;
+			height: 100%;
+			min-height: calc(100vh - 84px);
+			background: transparent;
+			display: block;
+		}
+
+		.model-gradient {
+			position: absolute;
+			inset: 0;
+			z-index: 2;
+			pointer-events: none;
+			background:
+				linear-gradient(
+					90deg,
+					rgba(73, 0, 28, 0.94) 0%,
+					rgba(73, 0, 28, 0.90) 14%,
+					rgba(110, 18, 54, 0.74) 28%,
+					rgba(147, 49, 87, 0.48) 42%,
+					rgba(184, 92, 127, 0.24) 55%,
+					rgba(220, 147, 175, 0.10) 68%,
+					rgba(255, 245, 235, 0.03) 82%,
+					rgba(255, 245, 235, 0.00) 100%
+				),
+				linear-gradient(
+					180deg,
+					rgba(255, 250, 244, 0.10) 0%,
+					rgba(255, 250, 244, 0.02) 52%,
+					rgba(73, 0, 28, 0.08) 100%
+				);
+		}
+
+		.editorial-panel {
+			position: relative;
+			z-index: 4;
+			min-height: calc(100vh - 84px);
+			width: min(560px, 52%);
+			padding: clamp(26px, 4vw, 48px);
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			color: #fff;
+		}
+
+		.kicker {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			width: fit-content;
+			background: var(--gold-light);
+			color: #1d1713;
+			border-radius: 999px;
+			padding: 7px 11px;
+			font-size: 12px;
+			font-weight: 900;
+			text-transform: uppercase;
+			letter-spacing: 0.08em;
+			margin-bottom: 22px;
+		}
+
+		.kicker::before {
+			content: "";
+			width: 8px;
+			height: 8px;
+			background: var(--red-dark);
+			border-radius: 999px;
+		}
+
+		/*
+		   Título revisado:
+		   - um pouco menor;
+		   - menos comprimido;
+		   - mais respiro entre letras;
+		   - ocupa praticamente a mesma área sem sufocar.
+		*/
+		.headline {
+			margin: 0;
+			color: #fff;
+			text-transform: uppercase;
+			font-weight: 950;
+			letter-spacing: -0.028em;
+			line-height: 0.88;
+			font-size: clamp(42px, 6.8vw, 88px);
+			text-wrap: balance;
+			max-width: 620px;
+		}
+
+		.headline .mark {
+			display: block;
+			color: var(--gold-light);
+		}
+
+		.editorial-copy {
+			margin-top: 24px;
+			max-width: 450px;
+			border-left: 4px solid var(--gold-light);
+			padding-left: 16px;
+			color: rgba(255,255,255,0.90);
+			font-size: 16px;
+			line-height: 1.54;
+		}
+
+		.editorial-copy strong {
+			color: #fff;
+		}
+
+		.stage-footer {
+			display: grid;
+			gap: 16px;
+		}
+
+		.micro-info {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 10px;
+			max-width: 460px;
+		}
+
+		.micro-card {
+			padding: 12px;
+			border-radius: 14px;
+			background: rgba(255,255,255,0.12);
+			border: 1px solid rgba(255,255,255,0.18);
+			backdrop-filter: blur(8px);
+		}
+
+		.micro-card strong {
+			display: block;
+			color: var(--gold-light);
+			font-size: 20px;
+			line-height: 1;
+		}
+
+		/*
+		   Descrição das etiquetas aumentada em aproximadamente 25%.
+		   Antes: 11px
+		   Agora: 14px
+		*/
+		.micro-card span {
+			display: block;
+			margin-top: 6px;
+			font-size: 14px;
+			line-height: 1.28;
+			color: rgba(255,255,255,0.84);
+		}
+
+		.hero-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		.stage-controls {
+			position: absolute;
+			z-index: 5;
+			right: 28px;
+			bottom: 28px;
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			justify-content: flex-end;
+		}
+
+		.stage-controls button,
+		.stage-controls a {
+			background: rgba(255,255,255,0.86);
+			color: var(--wine);
+			border: 1px solid rgba(220,147,175,0.30);
+			backdrop-filter: blur(10px);
+		}
+
+		/* ============================================================
+		   CONTEÚDO ABAIXO
+		   ============================================================ */
+
+		.below {
+			padding: 46px 0 70px;
+		}
+
+		.value-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 16px;
+		}
+
+		.card {
+			background: rgba(255,255,255,0.96);
+			border: 1px solid rgba(220, 147, 175, 0.20);
+			border-radius: 22px;
+			padding: 22px;
+			box-shadow: 0 12px 34px rgba(70,32,20,0.08);
+		}
+
+		.card small {
+			display: inline-flex;
+			width: 36px;
+			height: 36px;
+			border-radius: 999px;
+			align-items: center;
+			justify-content: center;
+			background: rgba(142,31,40,0.10);
+			color: var(--red-dark);
+			font-weight: 900;
+			margin-bottom: 12px;
+		}
+
+		.card h2 {
+			margin: 0 0 8px;
+			color: var(--red-dark);
+			font-size: 20px;
+			line-height: 1.1;
+		}
+
+		.card p {
+			margin: 0;
+			color: var(--muted);
+			font-size: 14px;
+			line-height: 1.6;
+		}
+
+		.gains-section {
+			margin-top: 22px;
+			display: grid;
+			grid-template-columns: 0.78fr 1.22fr;
+			gap: 18px;
+			align-items: stretch;
+		}
+
+		.gains-title {
+			border-radius: 26px;
+			padding: clamp(24px, 4vw, 38px);
+			background:
+				radial-gradient(circle at 84% 12%, rgba(255,217,170,0.26), transparent 34%),
+				linear-gradient(135deg, var(--deep-wine), var(--red-dark));
+			color: #fff;
+			box-shadow: 0 18px 50px rgba(70,32,20,0.12);
+		}
+
+		.gains-title small {
+			display: inline-flex;
+			margin-bottom: 16px;
+			padding: 7px 11px;
+			border-radius: 999px;
+			background: rgba(255,255,255,0.12);
+			border: 1px solid rgba(255,255,255,0.18);
+			color: var(--gold-light);
+			text-transform: uppercase;
+			font-size: 11px;
+			letter-spacing: 0.1em;
+			font-weight: 900;
+		}
+
+		.gains-title h2 {
+			margin: 0;
+			font-size: clamp(30px, 4vw, 54px);
+			line-height: 0.94;
+			letter-spacing: -0.055em;
+			text-transform: uppercase;
+		}
+
+		.gains-list {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 14px;
+		}
+
+		.gain-item {
+			padding: 20px;
+			border-radius: 22px;
+			background: rgba(255,255,255,0.96);
+			border: 1px solid rgba(220,147,175,0.20);
+			box-shadow: 0 12px 34px rgba(70,32,20,0.07);
+		}
+
+		.gain-item strong {
+			display: block;
+			color: var(--red-dark);
+			font-size: 17px;
+			margin-bottom: 7px;
+		}
+
+		.gain-item p {
+			margin: 0;
+			color: var(--muted);
+			font-size: 14px;
+			line-height: 1.55;
+		}
+
+		.statement {
+			margin-top: 18px;
+			border-radius: 26px;
+			background:
+				linear-gradient(135deg, var(--deep-wine), var(--red-dark)),
+				radial-gradient(circle at 85% 10%, rgba(255,217,170,0.25), transparent 34%);
+			color: #fff;
+			padding: clamp(26px, 4vw, 44px);
+			display: grid;
+			grid-template-columns: 0.9fr 1.1fr;
+			gap: 24px;
+			align-items: center;
+		}
+
+		.statement h2 {
+			margin: 0;
+			font-size: clamp(28px, 4vw, 50px);
+			line-height: 0.96;
+			letter-spacing: -0.05em;
+			text-transform: uppercase;
+		}
+
+		.statement p {
+			margin: 0;
+			color: rgba(255,255,255,0.84);
+			font-size: 16px;
+			line-height: 1.65;
+		}
+
+		/* ============================================================
+		   MOBILE
+		   ============================================================ */
+
+		@media (max-width: 980px) {
+			.container {
+				width: min(100% - 24px, 720px);
+			}
+
+			.hero {
+				padding: 14px 0 28px;
+			}
+
+			.hero-stage {
+				min-height: auto;
+				display: flex;
+				flex-direction: column;
+				border-radius: 24px;
+			}
+
+			.hero-stage::before {
+				inset: 10px;
+				border-radius: 18px;
+				border-width: 1px;
+			}
+
+			.model-zone {
+				position: relative;
+				inset: auto;
+				left: auto;
+				right: auto;
+				top: auto;
+				bottom: auto;
+				height: 58vh;
+				min-height: 380px;
+				order: 1;
+			}
+
+			model-viewer {
+				min-height: 380px;
+			}
+
+			.model-gradient {
+				position: absolute;
+				height: 58vh;
+				min-height: 380px;
+				background:
+					linear-gradient(
+						180deg,
+						rgba(255,245,235,0.02) 0%,
+						rgba(255,245,235,0.00) 50%,
+						rgba(73,0,28,0.84) 100%
+					);
+			}
+
+			.editorial-panel {
+				width: 100%;
+				min-height: auto;
+				order: 2;
+				padding: 24px;
+				background: linear-gradient(135deg, var(--deep-wine), var(--red-dark));
+			}
+
+			.kicker {
+				margin-bottom: 16px;
+				font-size: 10px;
+			}
+
+			.headline {
+				font-size: clamp(38px, 14vw, 64px);
+				letter-spacing: -0.018em;
+				line-height: 0.92;
+			}
+
+			.editorial-copy {
+				font-size: 14px;
+				margin-top: 20px;
+			}
+
+			.stage-footer {
+				margin-top: 22px;
+			}
+
+			.micro-info {
+				grid-template-columns: 1fr;
+			}
+
+			.micro-card span {
+				font-size: 14px;
+			}
+
+			.hero-actions {
+				display: grid;
+				grid-template-columns: 1fr;
+			}
+
+			.stage-controls {
+				position: relative;
+				right: auto;
+				top: auto;
+				bottom: auto;
+				margin: 12px 18px 18px;
+				justify-content: flex-start;
+				width: auto;
+				order: 3;
+			}
+
+			.stage-controls .btn {
+				font-size: 12px;
+				padding: 9px 12px;
+			}
+
+			.value-grid,
+			.gains-section,
+			.gains-list,
+			.statement {
+				grid-template-columns: 1fr;
+			}
+
+			.below {
+				padding: 28px 0 50px;
+			}
+
+			.statement {
+				margin-top: 16px;
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<main>
+
+		<section class="hero">
+			<div class="container">
+
+				<div class="hero-stage">
+
+					<div class="model-zone" aria-label="Visualização 3D da simulação técnica">
+						<model-viewer
+							id="mv"
+							src="auditorio_rider_tecnico2.glb"
+							alt="Simulação 3D do rider técnico Santini"
+							camera-controls
+							auto-rotate
+							auto-rotate-delay="3000"
+							rotation-per-second="10deg"
+							camera-orbit="48deg 62deg auto"
+							camera-target="auto auto auto"
+							field-of-view="24deg"
+							exposure="1.15"
+							shadow-intensity="0.45"
+							interaction-prompt="auto"
+							reveal="auto">
+						</model-viewer>
+					</div>
+
+					<div class="model-gradient"></div>
+
+					<section class="editorial-panel" aria-label="Manchete da proposta">
+						<div>
+							<div class="kicker">Lançamento presencial</div>
+
+							<h1 class="headline">
+								Santini,
+								<span class="mark">queremos</span>
+								ser sua
+								plataforma
+								técnica.
+							</h1>
+
+							<div class="editorial-copy">
+								
+								Operacionalizamos o roteiro da sua equipe de marketing, usando planejamento
+								técnico para fortalecer a apresentação, a montagem e a relação com fornecedores.
+							</div>
+						</div>
+
+						<div class="stage-footer">
+							<div class="micro-info">
+								<div class="micro-card">
+									<strong>3D</strong>
+									<span>visualização da montagem</span>
+								</div>
+
+								<div class="micro-card">
+									<strong>8</strong>
+									<span>pontos sonoros discretos</span>
+								</div>
+
+								<div class="micro-card">
+									<strong>1</strong>
+									<span>roteiro técnico operável</span>
+								</div>
+							</div>
+
+							<div class="hero-actions">
+								<a class="btn btn-primary" href="#proposta">Entender a proposta</a>
+							</div>
+						</div>
+					</section>
+
+					<div class="stage-controls">
+						<button class="btn" type="button" onclick="resetCamera()">Resetar câmera</button>
+						<button class="btn" type="button" onclick="toggleAutoRotate()">Auto-rotate</button>
+					</div>
+
+				</div>
+
+			</div>
+		</section>
+
+		<section id="proposta" class="below">
+			<div class="container">
+
+				<div class="value-grid">
+
+					<article class="card">
+						<small>1</small>
+						<h2>Roteiro vira operação</h2>
+						<p>
+							A fala, o vídeo, a luz, o produto e o som deixam de ser elementos separados
+							e passam a funcionar como uma sequência técnica ensaiada.
+						</p>
+					</article>
+
+					<article class="card">
+						<small>2</small>
+						<h2>Experiência presencial controlada</h2>
+						<p>
+							O ambiente físico passa a sustentar a autoestima de quem apresenta,
+							a atenção dos revendedores e o valor percebido do produto.
+						</p>
+					</article>
+
+					<article class="card">
+						<small>3</small>
+						<h2>Caderno técnico como prova de método</h2>
+						<p>
+							O modelo 3D, o rider técnico, o roteamento e os cálculos não aparecem primeiro,
+							mas sustentam a proposta com planejamento real.
+						</p>
+					</article>
+
+				</div>
+
+				<section class="gains-section" aria-label="O que a Santini ganha com isso">
+					<div class="gains-title">
+						<small>Ganhos para a Santini</small>
+						<h2>O que a empresa ganha com uma plataforma técnica?</h2>
+					</div>
+
+					<div class="gains-list">
+						<article class="gain-item">
+							<strong>Mais segurança na contratação</strong>
+							<p>
+								Com desenho técnico, lista de equipamentos e roteiro de operação,
+								a Santini ganha mais controle na conversa com fornecedores.
+							</p>
+						</article>
+
+						<article class="gain-item">
+							<strong>Apresentação mais confiante</strong>
+							<p>
+								Quem apresenta não precisa sustentar tudo no improviso:
+								o ambiente, a luz, o som e o vídeo trabalham a favor da fala.
+							</p>
+						</article>
+
+						<article class="gain-item">
+							<strong>Evento replicável</strong>
+							<p>
+								O lançamento pode virar modelo para treinamentos regionais,
+								com adaptações de sala, público, estrutura e orçamento.
+							</p>
+						</article>
+
+						<article class="gain-item">
+							<strong>Memória técnica do processo</strong>
+							<p>
+								Cada evento pode gerar relatório, ajustes e documentação para
+								melhorar a próxima montagem e reduzir riscos futuros.
+							</p>
+						</article>
+					</div>
+				</section>
+
+				<section class="statement">
+					<h2>Do roteiro da campanha à operação do evento.</h2>
+
+					<p>
+						A proposta é criar uma camada técnica entre marketing, fornecedores e execução:
+						visita técnica, desenho de montagem, roteiro de operação, áudio, vídeo,
+						iluminação, cabeamento e documentação. A Santini preserva sua narrativa;
+						a plataforma técnica ajuda essa narrativa a acontecer com presença e segurança.
+					</p>
+				</section>
+
+			</div>
+		</section>
+
+	</main>
+
+	<script>
+		const mv = document.getElementById('mv');
+
+		let isAutoRotating = true;
+
+		const CAMERA_THETA = '48deg';
+		const CAMERA_PHI = '62deg';
+		const FIELD_OF_VIEW_PADRAO = '24deg';
+
+		const MULTIPLICADOR_DISTANCIA = 2.85;
+		const DISTANCIA_MINIMA = 18;
+		const DISTANCIA_MAXIMA = 42;
+
+		function calcularRaioCamera() {
+			try {
+				if (typeof mv.getDimensions !== 'function') {
+					return 26;
+				}
+
+				const dim = mv.getDimensions();
+				const maiorDimensao = Math.max(dim.x, dim.y, dim.z);
+
+				let raio = maiorDimensao * MULTIPLICADOR_DISTANCIA;
+
+				if (!Number.isFinite(raio) || raio <= 0) {
+					raio = 26;
+				}
+
+				raio = Math.max(DISTANCIA_MINIMA, raio);
+				raio = Math.min(DISTANCIA_MAXIMA, raio);
+
+				return raio;
+			} catch (e) {
+				console.warn('Não foi possível calcular dimensões do modelo:', e);
+				return 26;
+			}
+		}
+
+		function resetCamera() {
+			try {
+				const raio = calcularRaioCamera();
+
+				mv.cameraOrbit = `${CAMERA_THETA} ${CAMERA_PHI} ${raio.toFixed(2)}m`;
+				mv.cameraTarget = 'auto auto auto';
+				mv.fieldOfView = FIELD_OF_VIEW_PADRAO;
+
+				if (typeof mv.jumpCameraToGoal === 'function') {
+					mv.jumpCameraToGoal();
+				}
+
+				console.log('Câmera resetada:', {
+					cameraOrbit: mv.cameraOrbit,
+					cameraTarget: mv.cameraTarget,
+					fieldOfView: mv.fieldOfView,
+					raioCalculado: raio
+				});
+			} catch (e) {
+				console.warn('Erro ao resetar câmera:', e);
+			}
+		}
+
+		function toggleAutoRotate() {
+			isAutoRotating = !isAutoRotating;
+			mv.autoRotate = isAutoRotating;
+		}
+
+		mv.addEventListener('load', () => {
+			console.log('Modelo 3D carregado com sucesso');
+
+			setTimeout(() => {
+				resetCamera();
+			}, 300);
+		});
+
+		mv.addEventListener('error', (ev) => {
+			console.error('Erro ao carregar o modelo 3D:', ev);
+
+			const errorMsg = document.createElement('div');
+			errorMsg.style.position = 'absolute';
+			errorMsg.style.bottom = '20px';
+			errorMsg.style.left = '20px';
+			errorMsg.style.backgroundColor = 'rgba(0,0,0,0.7)';
+			errorMsg.style.color = 'white';
+			errorMsg.style.padding = '10px';
+			errorMsg.style.borderRadius = '8px';
+			errorMsg.style.fontSize = '12px';
+			errorMsg.style.zIndex = '10';
+			errorMsg.textContent = '⚠️ Não foi possível carregar o modelo 3D. Verifique o arquivo "auditorio_rider tecnico.glb"';
+
+			const modelZone = document.querySelector('.model-zone');
+
+			if (modelZone) {
+				modelZone.appendChild(errorMsg);
+			}
+		});
+	</script>
+
+</body>
+</html>

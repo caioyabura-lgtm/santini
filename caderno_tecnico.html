@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Auditorio Rider Técnico — Visualizador 3D</title>
+	<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+	<style>
+		:root{--bg:#0f1720;--panel:#0b1220;--accent:#06b6d4;--text:#e6eef6}
+		html,body{height:100%;margin:0;font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial}
+		body{background:linear-gradient(180deg,#071029 0%,#0b1724 100%);color:var(--text)}
+		.wrap{display:flex;flex-direction:row;height:100vh;gap:18px;padding:18px;box-sizing:border-box}
+		.viewer{flex:1;min-width:320px;background:linear-gradient(180deg,#081427,#0b2636);border-radius:8px;padding:12px;box-shadow:0 8px 30px rgba(2,6,23,.6)}
+		model-viewer{width:100%;height:100%;min-height:360px;border-radius:6px;background:#000}
+		.panel{width:480px;max-width:45%;background:var(--panel);border-radius:8px;padding:16px;overflow:auto;box-shadow:0 8px 30px rgba(2,6,23,.6)}
+		h1{margin:0 0 8px 0;font-size:18px;color:var(--accent)}
+		h2{margin:8px 0;color:#cfeff7;font-size:14px}
+		.meta{font-size:13px;color:#9fb6bf;margin-bottom:12px}
+		pre{white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.4;color:var(--text);margin:0}
+		.card{border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px;margin:10px 0;background:rgba(255,255,255,.025)}
+		.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+		.kv{font-size:12px;color:#c7d7de}.kv b{color:#fff}.ok{color:#86efac}.warn{color:#fcd34d}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+		.controls{display:flex;gap:8px;margin-bottom:12px}
+		.btn{background:transparent;border:1px solid rgba(255,255,255,.06);color:var(--text);padding:8px 10px;border-radius:6px;cursor:pointer}
+		.btn:active{transform:translateY(1px)}
+		@media (max-width:900px){.wrap{flex-direction:column}.panel{width:100%;max-width:none;height:34vh}}
+	</style>
+</head>
+<body>
+	<div class="wrap">
+		<div class="viewer">
+			<div style="height:100%;display:flex;flex-direction:column">
+				<div style="flex:1;">
+					<model-viewer id="mv" src="auditorio_rider_tecnico2.glb" alt="Auditorio Rider Técnico" camera-controls auto-rotate exposure="1" shadow-intensity="0.5" interaction-prompt="auto" reveal="auto">
+						<!-- Coloque o arquivo "auditorio_rider_tecnico2.glb" (ou ajuste o src) na mesma pasta deste index.html -->
+					</model-viewer>
+				</div>
+				<div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+					<button class="btn" onclick="resetCamera()">Resetar câmera</button>
+					<button class="btn" onclick="toggleAutoRotate()">Alternar auto-rotate</button>
+					<span style="margin-left:auto;color:#93cfdc;font-size:13px">Drag para rotacionar • Scroll para zoom</span>
+				</div>
+			</div>
+		</div>
+
+		<aside class="panel" id="descPanel">
+			<h1>Auditoria da Cena Modular — Projeto Santini</h1>
+			<div class="meta">Arquivo 3D: auditorio_rider_tecnico2.glb — rider técnico com notas de REAPER, AllRADecoder e teste StereoEncoder</div>
+			<div class="controls">
+				<button class="btn" onclick="document.getElementById('audit').scrollTop=0">Topo</button>
+				<button class="btn" onclick="document.getElementById('audit').scrollTop=document.getElementById('audit').scrollHeight">Fim</button>
+			</div>
+
+			
+			<div class="card">
+				<h2>Fluxo REAPER / Ambisonics</h2>
+				<pre class="mono">Track 1 — Fonte estéreo
+FX: IEM StereoEncoder
+Track channels: 4
+Pin: Input L/R ← canais 1/2 | Output 1-4 → canais 1-4
+
+Send Track 1 → Track 2:
+Audio 1-4 → 1-4
+
+Track 2 — Bus Ambisonics / Decoder
+FX: IEM AllRADecoder
+Track channels: 8
+Input Ambisonics: 1-4
+Output speaker feed: 1-8</pre>
+				<div class="kv"><b>Observação:</b> o StereoEncoder gera B-format/Ambisonics de 1ª ordem; o AllRADecoder é o último estágio antes das saídas físicas.</div>
+			</div>
+
+			<div class="card">
+				<h2>Configuração AllRADecoder / AllRA</h2>
+				<pre class="mono">Decoder Order: 1st
+Normalization: SN3D / ACN
+Layout real: 8 caixas horizontais
+Elevation real: 0°
+Radius: 1
+Imaginários:
+  TOP    → Azimuth 0° | Elevation +90° | Channel 9 | Imaginary ON
+  BOTTOM → Azimuth 0° | Elevation -90° | Channel 10 | Imaginary ON</pre>
+				<div class="kv"><b>Convenção adotada na cena:</b> -X = frente, +X = fundo, -Y = esquerda, +Y = direita.</div>
+			</div>
+
+			<div class="card">
+				<h2>Teste inicial com StereoEncoder</h2>
+				<pre class="mono">Azimuth 0°    → som deve ir para a frente (-X)
+Azimuth +90°  → som deve ir para esquerda (-Y)
+Azimuth -90°  → som deve ir para direita (+Y)
+Azimuth 180°  → som deve ir para o fundo (+X)
+
+Começar com:
+Elevation: 0°
+Roll: 0°
+Width: 0° para fonte pontual ou 30°–60° para abertura musical</pre>
+				<div class="kv"><b>Status esperado:</b> se estes quatro testes batem com a sala no Blender, o roteamento Ambisonics está coerente.</div>
+			</div>
+
+			<div class="card">
+				<h2>Saídas físicas sugeridas</h2>
+				<pre class="mono">Track 2 / AllRADecoder:
+Canais 1/2 → Hardware Outputs 1/2
+Canais 3/4 → Hardware Outputs 3/4
+Canais 5/6 → Hardware Outputs 5/6
+Canais 7/8 → Hardware Outputs 7/8
+
+Interface:
+Out 1 → Caixa 1
+Out 2 → Caixa 2
+Out 3 → Caixa 3
+Out 4 → Caixa 4
+Out 5 → Caixa 5
+Out 6 → Caixa 6
+Out 7 → Caixa 7
+Out 8 → Caixa 8</pre>
+			</div>
+
+			<h2>Coleções / Nós</h2>
+			<div id="collectionsList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
+			<div style="display:flex;gap:8px;margin-bottom:12px">
+				<input id="collectionName" placeholder="Nome da coleção / nó" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,.06);background:transparent;color:var(--text)" />
+				<button class="btn" onclick="addCollectionToggle()">Adicionar</button>
+			</div>
+			<pre id="audit" tabindex="0">
+Read prefs: "C:\\Users\\Caio\\AppData\\Roaming\\Blender Foundation\\Blender\\3.6\\config\\userpref.blend"
+Read blend: "C:\\Users\\Caio\\AppData\\Local\\Temp\\auditorio_rider tecnico_5944_autosave.blend"
+
+============================================================
+AUDITORIA DA CENA MODULAR - PROJETO SANTINI
+============================================================
+
+1. UNIDADES
+------------------------------------------------------------
+Sistema: METRIC
+Escala: 0.009999999776482582
+Unidade: CENTIMETERS
+Status: OK
+
+2. COLEÇÕES OBRIGATÓRIAS
+------------------------------------------------------------
+ATENÇÃO  | 00_CONTROLE
+ATENÇÃO  | 01_ARQUITETURA
+OK       | 02_MOBILIARIO
+OK       | 03_AUDIO
+ATENÇÃO  | 04_ILUMINACAO
+OK       | 05_VIDEO_PROJECAO
+ATENÇÃO  | 06_IDENTIDADE_VISUAL
+ATENÇÃO  | 07_PUBLICO_PERSONAGENS
+OK       | 08_CABOS_E_SEGURANCA
+ATENÇÃO  | 09_REFERENCIAS
+ATENÇÃO  | 99_EXPORT
+
+3. EMPTIES DE CONTROLE
+------------------------------------------------------------
+ATENÇÃO  | PROJETO_LANCAMENTO_CONTROLE_GERAL
+ATENÇÃO  | ARQUITETURA_CONTROLE
+ATENÇÃO  | MOBILIARIO_CONTROLE
+OK       | AUDIO_CONTROLE
+ATENÇÃO  | ILUMINACAO_CONTROLE
+OK       | VIDEO_PROJECAO_CONTROLE
+ATENÇÃO  | IDENTIDADE_VISUAL_CONTROLE
+ATENÇÃO  | PUBLICO_PERSONAGENS_CONTROLE
+OK       | CABOS_E_SEGURANCA_CONTROLE
+
+4. CONTAGEM DE OBJETOS POR COLEÇÃO
+------------------------------------------------------------
+02_MOBILIARIO             | total:   56 | mesh:   48 | curve:   0 | empty:   8 | light:   0 | camera:   0
+03_AUDIO                  | total:   54 | mesh:   43 | curve:   0 | empty:  11 | light:   0 | camera:   0
+05_VIDEO_PROJECAO         | total:   15 | mesh:   10 | curve:   0 | empty:   4 | light:   1 | camera:   0
+08_CABOS_E_SEGURANCA      | total:   24 | mesh:    5 | curve:  16 | empty:   3 | light:   0 | camera:   0
+
+5. AUDITORIA DOS MÓDULOS
+------------------------------------------------------------
+ATENÇÃO | 01_ARQUITETURA não existe.
+02_MOBILIARIO             | empty: ATENÇÃO  | meshes:   48 | prefixo MOB_:    0 | status: ATENÇÃO
+03_AUDIO                  | empty: OK       | meshes:   43 | prefixo AUD_:   52 | status: OK
+ATENÇÃO | 04_ILUMINACAO não existe.
+05_VIDEO_PROJECAO         | empty: OK       | meshes:   10 | prefixo VID_:   14 | status: OK
+ATENÇÃO | 06_IDENTIDADE_VISUAL não existe.
+ATENÇÃO | 07_PUBLICO_PERSONAGENS não existe.
+08_CABOS_E_SEGURANCA      | empty: OK       | meshes:    5 | prefixo CAB_:   23 | status: OK
+
+6. PREFIXOS E COLEÇÕES
+------------------------------------------------------------
+ATENÇÃO: 4 objetos parecem estar em coleção errada.
+ - AUD_OCTO_centro_escuta_TARGET | esperado: 03_AUDIO | atual: ['10_CONES_ACUSTICOS']
+ - REF_centro_absoluto_do_auditorio | esperado: 09_REFERENCIAS | atual: ['00_AUDITORIO_BASE']
+ - REF_eixo_X_largura_12m | esperado: 09_REFERENCIAS | atual: ['00_AUDITORIO_BASE']
+ - REF_eixo_Y_profundidade_8m | esperado: 09_REFERENCIAS | atual: ['00_AUDITORIO_BASE']
+
+7. OBJETOS SEM MATERIAL
+------------------------------------------------------------
+OK: todos os meshes possuem material.
+
+8. ESCALA NÃO APLICADA
+------------------------------------------------------------
+ATENÇÃO: 4 objetos com escala diferente de 1.
+ - AUD_OCTO_area_escuta_referencia | scale: (7.800, 4.300, 1.000)
+ - AUDITORIO_parede_direita | scale: (1.000, 1.488, 1.000)
+ - AUDITORIO_parede_frontal | scale: (1.656, 1.000, 1.000)
+ - AUDITORIO_parede_fundo | scale: (1.656, 1.000, 1.000)
+
+9. DIMENSÕES SUSPEITAS
+------------------------------------------------------------
+OK: nenhuma dimensão suspeita encontrada.
+
+10. OBJETOS RELEVANTES SEM PARENT
+------------------------------------------------------------
+ATENÇÃO: 3 objetos relevantes sem parent.
+ - CAMERA_visao_geral_auditorio | tipo: CAMERA | coleções: ['Collection']
+ - Point | tipo: LIGHT | coleções: ['11_RIDER_TECNICO']
+ - rider_tecnico | tipo: CAMERA | coleções: ['Collection']
+
+11. CÂMERA E LUZES
+------------------------------------------------------------
+Câmera ativa: rider_tecnico
+Clip start: 0.10000000149011612
+Clip end: 100000.0
+Lente: 50.0
+Quantidade total de luzes: 3
+ - LUZ_area_geral_auditorio | tipo: AREA | energia: 1000000.0625
+ - Point | tipo: POINT | energia: 300000.0
+ - VID_luz_real_projetor_mapping | tipo: SPOT | energia: 220.0
+
+12. NOMES COM ESPAÇOS OU ACENTOS
+------------------------------------------------------------
+OK: nomes de objetos sem espaços/acentos aparentes.
+
+13. MATERIAIS SEM USO
+------------------------------------------------------------
+AVISO: 2 materiais sem uso.
+ - MAT_ACN_CENTRO_ESCUTA_TARGET
+ - MAT_parede_cinza_neutro
+
+14. COMPLEXIDADE DA CENA
+------------------------------------------------------------
+Total de objetos: 264
+Meshes: 144
+Curves: 32
+Empties: 31
+Luzes: 3
+Câmeras: 2
+Vértices aproximados: 10605
+Faces aproximadas: 7655
+OK: complexidade adequada.
+
+15. LOGO / IDENTIDADE VISUAL
+------------------------------------------------------------
+AVISO: Logo Santini ainda não organizada.
+Isso é esperado se você ainda não importou/selecionou o SVG e rodou o 06_logo_santini.py.
+
+16. RESUMO FINAL
+------------------------------------------------------------
+STATUS GERAL: ATENÇÃO
+Foram encontrados 19 pontos de atenção:
+01. Coleção ausente: 00_CONTROLE
+02. Coleção ausente: 01_ARQUITETURA
+03. Coleção ausente: 04_ILUMINACAO
+04. Coleção ausente: 06_IDENTIDADE_VISUAL
+05. Coleção ausente: 07_PUBLICO_PERSONAGENS
+06. Coleção ausente: 09_REFERENCIAS
+07. Coleção ausente: 99_EXPORT
+08. Empty ausente ou incorreto: PROJETO_LANCAMENTO_CONTROLE_GERAL
+09. Empty ausente ou incorreto: ARQUITETURA_CONTROLE
+10. Empty ausente ou incorreto: MOBILIARIO_CONTROLE
+11. Empty ausente ou incorreto: ILUMINACAO_CONTROLE
+12. Empty ausente ou incorreto: IDENTIDADE_VISUAL_CONTROLE
+13. Empty ausente ou incorreto: PUBLICO_PERSONAGENS_CONTROLE
+14. 02_MOBILIARIO: Empty esperado não encontrado: MOBILIARIO_CONTROLE
+15. 02_MOBILIARIO: poucos meshes encontrados. Esperado no mínimo 50, encontrado 48.
+16. 02_MOBILIARIO: nenhum objeto com prefixo MOB_ encontrado.
+17. Há objetos com prefixo em coleção diferente da esperada.
+18. Há objetos com escala não aplicada.
+19. Há objetos relevantes sem parent.
+============================================================
+FIM DA AUDITORIA
+============================================================
+
+
+<!-- O restante do log repetido foi omitido por brevidade na exibição, mas pode ser adicionado se necessário -->
+			</pre>
+		</aside>
+	</div>
+
+	<script>
+		const mv = document.getElementById('mv');
+		// overlay de status
+		const overlay = document.createElement('div');
+		overlay.style.position='absolute'; overlay.style.right='24px'; overlay.style.top='24px'; overlay.style.padding='8px 12px'; overlay.style.background='rgba(0,0,0,0.6)'; overlay.style.color='#fff'; overlay.style.borderRadius='6px'; overlay.style.fontSize='13px'; overlay.style.display='none';
+		document.querySelector('.viewer').appendChild(overlay);
+
+		function resetCamera(){ try{ mv.cameraOrbit = '0deg 75deg 2.5m'; if (mv.jumpCameraToGoal) mv.jumpCameraToGoal(); }catch(e){console.warn(e)} }
+		function toggleAutoRotate(){ mv.autoRotate = !mv.autoRotate }
+
+		mv.addEventListener('load', ()=>{ console.log('model loaded'); overlay.style.display='none' })
+		mv.addEventListener('error', (ev)=>{
+			console.error('model-viewer error', ev);
+			overlay.textContent = 'Erro ao carregar o modelo. Verifique o nome/format (.glb) e o console do navegador.';
+			overlay.style.display='block';
+		})
+
+		// tenta detectar se o modelo não foi encontrado (fetch fallback)
+		async function checkModel(){
+			const src = mv.getAttribute('src');
+			try{
+				const res = await fetch(src, {method:'HEAD'});
+				if(!res.ok){ overlay.textContent = 'Arquivo não encontrado: ' + src; overlay.style.display='block'; }
+			}catch(e){ overlay.textContent = 'Falha ao acessar: ' + src; overlay.style.display='block'; console.error(e) }
+		}
+		checkModel();
+
+		function getSceneRoot(){
+			const m = mv.model;
+			if(!m) return null;
+			// Try common properties used internally by model-viewer / three
+			if(m.scene) return m.scene;
+			if(m.gltfScene) return m.gltfScene;
+			if(m.model) return m.model;
+			if(m._scene) return m._scene;
+			if(m.gltfModel && m.gltfModel.scene) return m.gltfModel.scene;
+			// last resort: try to find a child with many children
+			if(m.children && m.children.length) return m.children[0];
+			return null;
+		}
+
+		function buildCollectionToggles(){
+			const root = getSceneRoot();
+			const list = document.getElementById('collectionsList');
+			list.innerHTML = '';
+			if(!root){ list.textContent = 'Cena interna não acessível até o carregar do modelo. Verifique o console.'; console.warn('getSceneRoot failed', mv.model); return; }
+			const children = root.children || [];
+			if(children.length===0){ list.textContent = 'Nenhum nó filho detectado no nível superior.'; return; }
+			children.forEach(child=>{
+				const name = child.name || (child.userData && child.userData.name) || '(sem nome)';
+				const btn = document.createElement('button');
+				btn.className = 'btn';
+				btn.textContent = (child.visible ? 'Ocultar ' : 'Mostrar ') + name;
+				btn.onclick = ()=>{ child.visible = !child.visible; btn.textContent = (child.visible ? 'Ocultar ' : 'Mostrar ') + name; };
+				list.appendChild(btn);
+			});
+		}
+
+		function addCollectionToggle(){
+			const name = document.getElementById('collectionName').value.trim();
+			if(!name) return;
+			const root = getSceneRoot();
+			if(!root){ alert('Cena interna não acessível ainda. Aguarde o carregamento.'); return; }
+			const matches = [];
+			root.traverse ? root.traverse(node=>{ if(node.name===name) matches.push(node); }) : null;
+			if(matches.length===0){ alert('Nenhum nó encontrado com nome: ' + name); console.warn('No nodes named', name, root); return; }
+			const list = document.getElementById('collectionsList');
+			matches.forEach(node=>{
+				const btn = document.createElement('button'); btn.className='btn'; btn.textContent = (node.visible ? 'Ocultar ' : 'Mostrar ') + node.name;
+				btn.onclick = ()=>{ node.visible = !node.visible; btn.textContent = (node.visible ? 'Ocultar ' : 'Mostrar ') + node.name; };
+				list.appendChild(btn);
+			});
+		}
+
+		mv.addEventListener('load', ()=>{ console.log('model loaded'); overlay.style.display='none'; buildCollectionToggles(); })
+	</script>
+</body>
+</html>
+
